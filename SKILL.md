@@ -1,9 +1,9 @@
 ---
-name: angent-ui-mcp
-description: Assemble agentation visual UI feedback (React toolbar) with its MCP server into one installable workflow. Use when you need precise browser annotations delivered to a coding agent by copy-paste (tier 1) or by an MCP watch-loop that auto-acknowledges and resolves annotations (tier 2). Not for fresh-session browser verification (use agent-browser) or plan/diff approval (use plannotator).
+name: cht-Xui-mcp
+description: (cht-Xui-mcp V0.02) One-command agentation visual UI feedback + MCP watch-loop. Trigger on "启动cht-Xui-mcp" / "start cht-Xui-mcp" to auto-start the MCP server, register .mcp.json, mount the toolbar with a Send icon (default neutral watch mode), and return live connection links. Also use for UI annotation delivery by copy-paste (tier 1) or auto ACK→RESOLVE watch-loop (tier 2).
 ---
 
-# Agent UI MCP —— agentation ①+② 组装封装
+# cht-Xui-mcp V0.02 —— agentation ①+② 一键封装
 
 把 [agentation](https://github.com/benjitaylor/agentation) 的**浏览器视觉标注**和 **MCP 桥接**组装成一个开箱即用的两档工作流。本封装只做集成与自动化，不复制上游源码（上游许可证：PolyForm Shield 1.0.0）。
 
@@ -14,6 +14,40 @@ description: Assemble agentation visual UI feedback (React toolbar) with its MCP
 - 档位①适合一次性反馈；档位②适合迭代式 UI review（agent 自动盯着标注、改完自动 resolve）。
 
 **不要用**：全新会话的浏览器验证（用 `agent-browser`）、计划/diff 审批（用 `plannotator`）、移动端 UI（agentation 只支持桌面浏览器 + React 18+）。
+
+## 启动指令（V0.02 新增）
+
+当用户说 **「启动cht-Xui-mcp」**（或 "start cht-Xui-mcp"）时，自动完成：
+
+1. 运行 `node scripts/start.mjs [--project <目标项目路径>]`：
+   - 检查并拉起 `agentation-mcp server`（端口 4747，SQLite 持久化）
+   - 若给了目标项目路径，自动写入/校验其 `.mcp.json`
+2. 返回三类连接信息：
+   - **MCP 客户端配置片段**（.mcp.json，可直接粘贴）
+   - **实时在线状态链接**：`http://localhost:4747/status`、`http://localhost:4747/health`
+   - **本地状态看板**：`docs/status.html`（浏览器打开即看在线状态）
+3. 组件端使用 `examples/ChtXuiWatch.tsx` 挂载，默认进入中性 watch mode。
+
+> 「开发智能体给出的修改项目连接」= 目标 React 项目的本地路径（或部署 URL），传给 `--project` 即可自动注册 MCP 并给出挂载提示。
+
+## 发送图标与默认 watch mode（V0.02 新增）
+
+上游 agentation v3.x 的控制栏已内置 **发送图标**（`aria-label="Send Annotations"`），但只有提供 `onSubmit` 或配置 webhook 时才显示。V0.02 通过 `examples/ChtXuiWatch.tsx` 提供 `onSubmit` 让图标出现，且默认中性（不强制 intent/severity）：
+
+```tsx
+import ChtXuiWatch from './ChtXuiWatch'
+
+function App() {
+  return (
+    <>
+      <YourApp />
+      <ChtXuiWatch />
+    </>
+  )
+}
+```
+
+点选元素 → 写备注 → 点控制栏的**发送图标** → 标注进入 MCP → agent 在 watch mode 下自动 ACK → 改代码 → RESOLVE。
 
 ## 两档模式
 

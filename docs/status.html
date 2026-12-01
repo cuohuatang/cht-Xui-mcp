@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>cht-Xui-mcp 实时状态</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem; color: #1f2937; }
+  .card { border: 1px solid #e5e7eb; border-radius: 12px; padding: 1.5rem; max-width: 520px; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:8px; }
+  .ok { background:#16a34a; } .bad { background:#dc2626; }
+  pre { background:#f3f4f6; padding:1rem; border-radius:8px; overflow:auto; }
+  small { color:#6b7280; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h2><span id="dot" class="dot bad"></span>cht-Xui-mcp <small id="state">检测中...</small></h2>
+  <p>MCP server 实时状态（每 3 秒刷新）</p>
+  <pre id="out">加载中…</pre>
+  <p><small>端点: <a href="http://localhost:4747/status">http://localhost:4747/status</a></small></p>
+</div>
+<script>
+async function tick() {
+  const dot = document.getElementById('dot'), state = document.getElementById('state'), out = document.getElementById('out');
+  try {
+    const r = await fetch('http://localhost:4747/status', { cache: 'no-store' });
+    const j = await r.json();
+    dot.className = 'dot ok'; state.textContent = '在线'; out.textContent = JSON.stringify(j, null, 2);
+  } catch (e) {
+    dot.className = 'dot bad'; state.textContent = '离线';
+    out.textContent = '无法连接 http://localhost:4747/status' + String.fromCharCode(10) + '请先运行「启动cht-Xui-mcp」';
+  }
+}
+tick(); setInterval(tick, 3000);
+</script>
+</body>
+</html>

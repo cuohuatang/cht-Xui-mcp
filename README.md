@@ -1,8 +1,36 @@
-# angent-ui-mcp
+# cht-Xui-mcp (V0.02)
 
-把 [agentation](https://github.com/benjitaylor/agentation) 的**浏览器视觉标注**与 **MCP 桥接**组装成一个开箱即用的两档工作流。本仓库是集成封装与自动化脚本，不复制、不修改上游源码。
+把 [agentation](https://github.com/benjitaylor/agentation) 的**浏览器视觉标注**与 **MCP 桥接**组装成一个开箱即用的两档工作流。V0.02 新增「启动cht-Xui-mcp」一键指令、控制栏发送图标（默认中性 watch mode）与实时状态链接。本仓库是集成封装与自动化脚本，不复制、不修改上游源码。
+
+GitHub: https://github.com/cuohuatang/cht-Xui-mcp
 
 > 上游 agentation：Benji Taylor，官网 [agentation.com](https://agentation.com)，许可证 PolyForm Shield 1.0.0。
+
+## 一键启动（V0.02）
+
+用户发出 **「启动cht-Xui-mcp」** 后：
+
+```bash
+node scripts/start.mjs --project <目标React项目路径>
+```
+
+自动完成：
+1. 拉起 `agentation-mcp server`（4747 端口，SQLite 持久化）
+2. 给目标项目写入 `.mcp.json`（MCP 配置片段）
+3. 返回连接信息：
+   - 状态接口 `http://localhost:4747/status` / 健康检查 `http://localhost:4747/health`
+   - 本地状态看板 `docs/status.html`
+
+## 发送图标（V0.02）
+
+上游 agentation v3.x 控制栏已内置发送图标，提供 `onSubmit` 即显示。用 `examples/ChtXuiWatch.tsx` 挂载即可（默认中性 watch mode）：
+
+```tsx
+import ChtXuiWatch from './ChtXuiWatch'
+function App() { return <><YourApp /><ChtXuiWatch /></> }
+```
+
+点选元素 → 写备注 → 点发送图标 → agent 在 watch mode 下自动 ACK → 改 → RESOLVE。
 
 ## 两档模式
 
